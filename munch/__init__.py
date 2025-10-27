@@ -284,14 +284,12 @@ class DefaultMunch(Munch):
             first argument is the default value; subsequent arguments are the
             same as those for dict.
         """
-        # Mimic collections.defaultdict constructor
         if args:
-            default = args[0]
-            args = args[1:]
+            self.default_factory = args[0]
+            super().__init__(*args[1:], **kwargs)
         else:
-            default = None
-        super().__init__(*args, **kwargs)
-        self.__default__ = default
+            self.default_factory = None
+            super().__init__(**kwargs)
 
     def __getattr__(self, k):
         """ Gets key if it exists, otherwise returns the default value."""
