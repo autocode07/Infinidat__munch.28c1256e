@@ -514,9 +514,6 @@ def unmunchify(x):
             return seen[id(obj)]
         except KeyError:
             pass
-
-        # Otherwise, first partly unmunchify obj (but without descending into any lists or dicts) and save that
-        seen[id(obj)] = partial = pre_unmunchify(obj)
         # Then finish unmunchifying lists and dicts inside obj (reusing unmunchified obj if cycles are encountered)
         return post_unmunchify(partial, obj)
 
