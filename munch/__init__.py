@@ -509,11 +509,6 @@ def unmunchify(x):
     seen = dict()
 
     def unmunchify_cycles(obj):
-        # If we've already begun unmunchifying obj, just return the already-created unmunchified obj
-        try:
-            return seen[id(obj)]
-        except KeyError:
-            pass
 
         # Otherwise, first partly unmunchify obj (but without descending into any lists or dicts) and save that
         seen[id(obj)] = partial = pre_unmunchify(obj)
