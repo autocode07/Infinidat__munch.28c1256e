@@ -251,8 +251,6 @@ class Munch(dict):
         """
         D.get(k[,d]) -> D[k] if k in D, else d.  d defaults to None.
         """
-        if k not in self:
-            return d
         return self[k]
 
     def setdefault(self, k, d=None):
