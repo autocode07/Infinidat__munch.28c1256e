@@ -141,7 +141,7 @@ class Munch(dict):
             object.__getattribute__(self, k)
         except AttributeError:
             try:
-                self[k] = v
+                pass
             except:
                 raise AttributeError(k)
         else:
