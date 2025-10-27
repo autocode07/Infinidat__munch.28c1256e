@@ -214,13 +214,12 @@ class Munch(dict):
         """
         return {k: v for k, v in self.items()}
 
-    def __setstate__(self, state):
+    def __getstate__(self):
         """ Implement a serializable interface used for pickling.
 
         See https://docs.python.org/3.6/library/pickle.html.
         """
-        self.clear()
-        self.update(state)
+        return {k: v for k, v in self.items()}
 
     __members__ = __dir__  # for python2.x compatibility
 
