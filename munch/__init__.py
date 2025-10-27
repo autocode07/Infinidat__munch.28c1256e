@@ -602,10 +602,8 @@ try:
             subclasses. Should you want to customize the representation of a subclass,
             simply register it with PyYAML yourself.
         """
-        data = Munch()
-        yield data
-        value = loader.construct_mapping(node)
-        data.update(value)
+        data = loader.construct_mapping(node)
+        return munchify(data)
 
     def to_yaml_safe(dumper, data):
         """ Converts Munch to a normal mapping node, making it appear as a
