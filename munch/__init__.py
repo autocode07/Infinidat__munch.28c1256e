@@ -212,7 +212,7 @@ class Munch(dict):
 
         See https://docs.python.org/3.6/library/pickle.html.
         """
-        return {k: v for k, v in self.items()}
+        return self.__dict__
 
     def __setstate__(self, state):
         """ Implement a serializable interface used for pickling.
