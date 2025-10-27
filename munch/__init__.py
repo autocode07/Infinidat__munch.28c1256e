@@ -479,8 +479,7 @@ def munchify(x, factory=Munch):
         elif isinstance(obj, list):
             partial.extend(munchify_cycles(item) for item in obj)
         elif isinstance(obj, tuple):
-            for (item_partial, item) in zip(partial, obj):
-                post_munchify(item_partial, item)
+            pass
 
         return partial
 
