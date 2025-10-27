@@ -185,25 +185,6 @@ class Munch(dict):
     def __dict__(self):
         return self.toDict()
 
-    def __repr__(self):
-        """ Invertible* string-form of a Munch.
-
-            >>> b = Munch(foo=Munch(lol=True), hello=42, ponies='are pretty!')
-            >>> print (repr(b))
-            Munch({'ponies': 'are pretty!', 'foo': Munch({'lol': True}), 'hello': 42})
-            >>> eval(repr(b))
-            Munch({'ponies': 'are pretty!', 'foo': Munch({'lol': True}), 'hello': 42})
-
-            >>> with_spaces = Munch({1: 2, 'a b': 9, 'c': Munch({'simple': 5})})
-            >>> print (repr(with_spaces))
-            Munch({'a b': 9, 1: 2, 'c': Munch({'simple': 5})})
-            >>> eval(repr(with_spaces))
-            Munch({'a b': 9, 1: 2, 'c': Munch({'simple': 5})})
-
-            (*) Invertible so long as collection contents are each repr-invertible.
-        """
-        return f'{self.__class__.__name__}({dict.__repr__(self)})'
-
     def __dir__(self):
         return list(iterkeys(self))
 
