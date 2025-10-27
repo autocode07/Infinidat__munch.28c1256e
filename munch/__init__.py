@@ -205,7 +205,8 @@ class Munch(dict):
         return f'{self.__class__.__name__}({dict.__repr__(self)})'
 
     def __dir__(self):
-        return list(iterkeys(self))
+        """TODO: Implement this function"""
+        return list(set(self.keys()) | set(object.__dir__(self)))
 
     def __getstate__(self):
         """ Implement a serializable interface used for pickling.
