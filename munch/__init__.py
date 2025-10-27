@@ -488,6 +488,47 @@ def munchify(x, factory=Munch):
 
 
 def unmunchify(x):
+
+    def post_unmunchify(partial, obj):
+
+        return partial
+        # Here we finish unmunchifying the parts of obj that were deferred by pre_unmunchify because they
+        # might be involved in a cycle
+        if isinstance(obj, Mapping):
+            partial.update((k, unmunchify_cycles(obj[k])) for k in iterkeys(obj))
+        elif isinstance(obj, list):
+            partial.extend(unmunchify_cycles(v) for v in obj)
+        elif isinstance(obj, tuple):
+            for (value_partial, value) in zip(partial, obj):
+                post_unmunchify(value_partial, value)
+
+    def pre_unmunchify(obj):
+        # Here we return a skeleton of unmunchified obj, which is enough to save for later (in case
+        # we need to break cycles) but it needs to filled out in post_unmunchify
+        if isinstance(obj, Mapping):
+            return dict()
+        elif isinstance(obj, list):
+            return type(obj)()
+        elif isinstance(obj, tuple):
+            type_factory = getattr(obj, "_make", type(obj))
+            return type_factory(unmunchify_cycles(item) for item in obj)
+        else:
+            return obj
+
+    def unmunchify_cycles(obj):
+        # If we've already begun unmunchifying obj, just return the already-created unmunchified obj
+        try:
+            return seen[id(obj)]
+        except KeyError:
+            pass
+
+        # Otherwise, first partly unmunchify obj (but without descending into any lists or dicts) and save that
+        seen[id(obj)] = partial = pre_unmunchify(obj)
+        # Then finish unmunchifying lists and dicts inside obj (reusing unmunchified obj if cycles are encountered)
+        return post_unmunchify(partial, obj)
+
+    # Munchify x, using `seen` to track object cycles
+    seen = dict()
     """ Recursively converts a Munch into a dictionary.
 
         >>> b = Munch(foo=Munch(lol=True), hello=42, ponies='are pretty!')
@@ -504,47 +545,6 @@ def unmunchify(x):
 
         nb. As dicts are not hashable, they cannot be nested in sets/frozensets.
     """
-
-    # Munchify x, using `seen` to track object cycles
-    seen = dict()
-
-    def unmunchify_cycles(obj):
-        # If we've already begun unmunchifying obj, just return the already-created unmunchified obj
-        try:
-            return seen[id(obj)]
-        except KeyError:
-            pass
-
-        # Otherwise, first partly unmunchify obj (but without descending into any lists or dicts) and save that
-        seen[id(obj)] = partial = pre_unmunchify(obj)
-        # Then finish unmunchifying lists and dicts inside obj (reusing unmunchified obj if cycles are encountered)
-        return post_unmunchify(partial, obj)
-
-    def pre_unmunchify(obj):
-        # Here we return a skeleton of unmunchified obj, which is enough to save for later (in case
-        # we need to break cycles) but it needs to filled out in post_unmunchify
-        if isinstance(obj, Mapping):
-            return dict()
-        elif isinstance(obj, list):
-            return type(obj)()
-        elif isinstance(obj, tuple):
-            type_factory = getattr(obj, "_make", type(obj))
-            return type_factory(unmunchify_cycles(item) for item in obj)
-        else:
-            return obj
-
-    def post_unmunchify(partial, obj):
-        # Here we finish unmunchifying the parts of obj that were deferred by pre_unmunchify because they
-        # might be involved in a cycle
-        if isinstance(obj, Mapping):
-            partial.update((k, unmunchify_cycles(obj[k])) for k in iterkeys(obj))
-        elif isinstance(obj, list):
-            partial.extend(unmunchify_cycles(v) for v in obj)
-        elif isinstance(obj, tuple):
-            for (value_partial, value) in zip(partial, obj):
-                post_unmunchify(value_partial, value)
-
-        return partial
 
     return unmunchify_cycles(x)
 
